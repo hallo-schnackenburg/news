@@ -106,6 +106,9 @@ jobs:
           number="${NUMBER#pr/}"
           marker='<!-- preview-news -->'
           body="$marker"$'\n'"Vorschau der Neuigkeiten: $URL"
-          id=$(gh api "repos/$SOURCE/issues/$number/comments" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
-          if [ -n "$id" ]; then gh api --method PATCH "repos/$SOURCE/issues/comments/$id" -f body="$body" > /dev/null
-          else gh api --method POST "repos/$SOURCE/issues/$number/comments" -f body="$body" > /dev/null; fi
+          # On a refusal, show which request it was and the permissions GitHub wanted for it (headers X-Accepted-GitHub-Permissions)
+          fail() { echo "::error::$1"; gh api --include "$2" 2>&1 | head -n 25 || true; exit 1; }
+          list="repos/$SOURCE/issues/$number/comments"
+          id=$(gh api "$list" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1; exit "${PIPESTATUS[0]}") || fail "Listing the comments failed" "$list"
+          if [ -n "$id" ]; then gh api --method PATCH "repos/$SOURCE/issues/comments/$id" -f body="$body" > /dev/null || fail "Updating the comment failed" "$list"
+          else gh api --method POST "$list" -f body="$body" > /dev/null || fail "Creating the comment failed" "$list"; fi
