@@ -18,6 +18,14 @@ class NewsTest < Minitest::Test
     assert_equal "1234ab", News.slug("!!!", "xx1234ab")
   end
 
+  def test_bare_addresses_become_links_but_links_stay
+    assert_equal "Hier: <https://www.ejz.de/a-b.html>.", News.autolink("Hier: https://www.ejz.de/a-b.html.")
+    assert_equal "(<https://x.de/a>)", News.autolink("(https://x.de/a)")
+    assert_equal "<https://x.de/a_(b)>", News.autolink("https://x.de/a_(b)")
+    assert_equal "[Text](https://x.de) und <https://y.de>", News.autolink("[Text](https://x.de) und <https://y.de>")
+    assert_equal "[https://x.de](https://x.de)", News.autolink("[https://x.de](https://x.de)")
+  end
+
   def test_items_are_newest_first
     feed = News::Feed.new(JSON_FEED)
     assert_equal ["Neuer Termin: Frühjahrsputz", "Am Montag wird das Wasser abgestellt"], feed.items.map(&:title)

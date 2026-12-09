@@ -42,6 +42,20 @@ module News
     [words[0, 60].to_s.sub(/-\z/, ""), id.to_s[-6, 6]].reject(&:empty?).join("-")
   end
 
+  BARE_URL = %r{(?<!\]\()(?<![<\["'=/\w])https?://[^\s<>"]+}
+
+  # Markdown has no links for bare addresses: they get angle brackets, as GitHub's Markdown makes them links without. Not the ones that already
+  # are in a link (`[text](url)`, `<url>`); trailing punctuation and an unpaired closing bracket stay outside.
+  def self.autolink(text)
+    text.to_s.gsub(BARE_URL) do |url|
+      tail = url[/[.,;:!?)\]]+\z/].to_s
+      keep = tail.start_with?(")") && url.count("(") >= url.count(")") ? 1 : 0
+      cut = tail.length - keep
+      url, rest = cut.positive? ? [url[0...-cut], url[-cut..]] : [url, ""]
+      "<#{url}>#{rest}"
+    end
+  end
+
   MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
 
   def self.date_de(date) = "#{date.day}. #{MONTHS[date.month - 1]} #{date.year}"
@@ -73,7 +87,7 @@ module News
     attr_reader :config, :feed
 
     def h(text) = CGI.escapeHTML(text.to_s)
-    def markdown(text) = Kramdown::Document.new(text.to_s, input: "GFM", hard_wrap: false).to_html
+    def markdown(text) = Kramdown::Document.new(News.autolink(text), input: "GFM", hard_wrap: false).to_html.gsub(%r{<a href="(https?://)}, '<a rel="noopener" href="\1')
     def absolute(path) = "#{config.base_url}#{path}"
     def date_de(date) = News.date_de(date)
     def get_binding = binding
