@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= h [page_title == "Neuigkeiten" ? nil : page_title, config.site_name].compact.join(" – ") %></title>
+  <link rel="canonical" href="<%= h absolute(page_url) %>">
+  <link rel="alternate" type="application/atom+xml" title="<%= h config.site_name %>" href="/atom.xml">
+  <link rel="alternate" type="application/feed+json" title="<%= h config.site_name %>" href="/feed.json">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap"><a class="site-name" href="/"><%= h config.site_name %></a></div></header>
+  <main class="wrap">
+<%= body %>
+  </main>
+  <footer class="site-footer"><div class="wrap"><a href="/atom.xml">Atom</a> · <a href="/feed.json">JSON Feed</a></div></footer>
+</body>
+</html>

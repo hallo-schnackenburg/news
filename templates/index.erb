@@ -1,0 +1,10 @@
+<% if items.empty? -%>
+<p class="muted">Keine Neuigkeiten.</p>
+<% end -%>
+<% items.each do |item| -%>
+<article class="item">
+  <h2><a href="<%= item.url %>"><%= h item.title %></a></h2>
+  <p class="meta"><time datetime="<%= h item.published_at %>"><%= date_de(item.day) %>, <%= item.clock %> Uhr</time><%= " · #{h(item.authors.join(', '))}" unless item.authors.empty? %></p>
+  <div class="text"><%= markdown(item.text) %></div>
+</article>
+<% end -%>

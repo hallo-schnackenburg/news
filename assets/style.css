@@ -1,0 +1,15 @@
+:root { --accent: #1d5f8a; --text: #1c1f22; --muted: #5f6870; --line: #dde2e6; --measure: 40rem; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: #fff; }
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+.site-header { border-bottom: 1px solid var(--line); padding: 0.9rem 0; margin-bottom: 1.5rem; }
+.site-name { font-weight: 600; text-decoration: none; color: inherit; }
+.item { padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.item h1, .item h2 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 0.25rem; }
+.item h2 a { color: inherit; text-decoration: none; }
+.item h2 a:hover { text-decoration: underline; }
+.meta, .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.6rem; }
+.text > :first-child { margin-top: 0; }
+.text > :last-child { margin-bottom: 0; }
+.site-footer { margin: 2rem 0; color: var(--muted); font-size: 0.9rem; }

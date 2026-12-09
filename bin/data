@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Makes tmp/news.json from the local data (what the CI of the data repo publishes on the branch `artifacts`), for bin/build and bin/serve.
+# EDITOR_DIR: the editor repo (default ../editor), CONTENTS_DIR: the data (default ../database/dev).
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+editor="$(cd "${EDITOR_DIR:-$root/../editor}" && pwd)"
+data="$(cd "${CONTENTS_DIR:-$root/../database/dev}" && pwd)"
+mkdir -p "$root/tmp"
+cd "$editor"
+npm run --silent build-news --workspace @editor/core -- "$data" "$root/tmp"
