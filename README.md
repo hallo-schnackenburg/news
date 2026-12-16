@@ -4,7 +4,7 @@ The news of Schnackenburg as a small static site: a list, a page for each item, 
 
 ```sh
 bundle install
-bin/serve [ref]  # ref: a branch, tag, commit or pull request (pr/12) of the data repo instead of its checkout; makes tmp/news.json from the local data, builds into _site/, serves http://localhost:4001/, rebuilds on changes
+bin/serve [ref]  # ref: a branch, tag, commit or pull request (pr/12) of the data repo instead of its checkout; makes tmp/news.json from the local data, builds into _site/, serves http://localhost:4001/, rebuilds on changes; pulls the data repository every 30 s (`PULL_INTERVAL`, 0 = off)
 bin/build        # build only (needs tmp/news.json or NEWS_FILE)
 bin/data [ref]   # makes tmp/news.json from the local data (or ref)
 ruby test/news_test.rb
