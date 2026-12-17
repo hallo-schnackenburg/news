@@ -10,7 +10,7 @@ require_relative "../lib/news"
 
 ENV["CONTENTS_REF"] = ARGV.shift if ARGV.first
 config = News::Config.new
-port   = Integer(ENV.fetch("PORT", 4001))
+port   = Integer(ENV.fetch("PORT", 4003))
 data   = File.expand_path("data", __dir__)
 build  = File.expand_path("build", __dir__)
 source = File.expand_path(ENV.fetch("CONTENTS_DIR", File.join(News::ROOT, "..", "database", "dev")))
@@ -51,7 +51,14 @@ Thread.new do
   end
 end
 
-server = WEBrick::HTTPServer.new(Port: port, BindAddress: "127.0.0.1", AccessLog: [], Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN))
+# A browser closing a connection it kept open is no error worth a stack trace.
+class QuietLog < WEBrick::Log
+  def log(level, data)
+    super unless data.to_s.match?(/ECONNRESET|EPIPE|ECONNABORTED/)
+  end
+end
+
+server = WEBrick::HTTPServer.new(Port: port, BindAddress: "127.0.0.1", AccessLog: [], Logger: QuietLog.new($stderr, WEBrick::Log::WARN))
 server.mount_proc("/") do |req, res|
   path = File.join(config.out_dir, req.path)
   path = File.join(path, "index.html") if File.directory?(path)
