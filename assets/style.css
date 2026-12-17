@@ -1,15 +1,17 @@
-:root { --accent: #1d5f8a; --text: #1c1f22; --muted: #5f6870; --line: #dde2e6; --measure: 40rem; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: #fff; }
-.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
-a { color: var(--accent); text-underline-offset: 0.15em; }
-.site-header { border-bottom: 1px solid var(--line); padding: 0.9rem 0; margin-bottom: 1.5rem; }
-.site-name { font-weight: 600; text-decoration: none; color: inherit; }
-.item { padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
-.item h1, .item h2 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 0.25rem; }
+/* The shared look lives in the `style` folder and is copied to shared/ by `../style/bin/sync assets/shared`. Only what belongs to this site is here. */
+@import url('shared/tokens.css');
+@import url('shared/components.css');
+
+:root { --wrap: 40rem; }
+main { padding-top: 1rem; padding-bottom: 2rem; }
+.item { margin: 0 0 2.4rem; }
+.item h2 { margin: 0 0 0.2rem; font: 600 1.3rem/1.3 var(--font-head); letter-spacing: -0.015em; }
 .item h2 a { color: inherit; text-decoration: none; }
 .item h2 a:hover { text-decoration: underline; }
-.meta, .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.6rem; }
+.meta { margin: 0 0 0.6rem; }
+.muted { color: var(--muted); }
+.text a { color: inherit; }
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
-.site-footer { margin: 2rem 0; color: var(--muted); font-size: 0.9rem; }
+.site-footer { padding: 1rem 0 2rem; color: var(--muted); font-size: 0.95rem; }
+.site-footer a { color: inherit; }
