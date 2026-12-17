@@ -1,5 +1,7 @@
+<div class="page-title"><h1>Neuigkeiten</h1></div>
+<div class="page-body">
 <% if items.empty? -%>
-<p class="muted">Keine Neuigkeiten.</p>
+<p class="meta">Keine Neuigkeiten.</p>
 <% end -%>
 <% items.each do |item| -%>
 <article class="item">
@@ -8,3 +10,4 @@
   <div class="text"><%= markdown(item.text) %></div>
 </article>
 <% end -%>
+</div>

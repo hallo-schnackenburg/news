@@ -16,10 +16,15 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="site-header"><div class="wrap"><a class="site-name" href="/"><%= h config.site_name %></a></div></header>
+  <header class="page-head wrap">
+    <span class="site-name">Schnackenburg</span>
+<% unless page_url == "/" -%>
+    <a class="back" href="/">← Alle Neuigkeiten</a>
+<% end -%>
+  </header>
   <main class="wrap">
 <%= body %>
   </main>
-  <footer class="site-footer"><div class="wrap"><a href="/atom.xml">Atom</a> · <a href="/feed.json">JSON Feed</a></div></footer>
+  <footer class="site-footer wrap"><a href="/atom.xml">Atom</a> · <a href="/feed.json">JSON Feed</a></footer>
 </body>
 </html>

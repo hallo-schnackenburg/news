@@ -3,15 +3,14 @@
 @import url('shared/components.css');
 
 :root { --wrap: 40rem; }
-main { padding-top: 1rem; padding-bottom: 2rem; }
-.item { margin: 0 0 2.4rem; }
-.item h2 { margin: 0 0 0.2rem; font: 600 1.3rem/1.3 var(--font-head); letter-spacing: -0.015em; }
+main { padding-bottom: var(--space-6); }
+.item { margin: 0 0 var(--space-6); }
+.item h2 { margin: 0 0 var(--space-1); font: 600 16px/1.4 var(--font-head); letter-spacing: -0.01em; }
 .item h2 a { color: inherit; text-decoration: none; }
 .item h2 a:hover { text-decoration: underline; }
-.meta { margin: 0 0 0.6rem; }
-.muted { color: var(--muted); }
-.text a { color: inherit; }
+.item .meta { margin: 0 0 var(--space-2); }
+.text h2, .text h3 { margin: var(--space-5) 0 var(--space-2); font: 600 16px/1.4 var(--font-head); }
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
-.site-footer { padding: 1rem 0 2rem; color: var(--muted); font-size: 0.95rem; }
+.site-footer { padding-top: var(--space-4); padding-bottom: var(--space-6); color: var(--muted); font-size: 14px; }
 .site-footer a { color: inherit; }
