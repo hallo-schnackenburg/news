@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <div class="sheet">
   <header class="page-head wrap">
     <span class="site-name"><%= h config.site_name %></span>
 <% unless page_url == "/" -%>
@@ -26,5 +27,6 @@
 <%= body %>
   </main>
   <footer class="site-footer wrap"><a href="/atom.xml">Atom</a> · <a href="/feed.json">JSON Feed</a></footer>
+  </div>
 </body>
 </html>

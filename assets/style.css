@@ -12,5 +12,5 @@ main { padding-bottom: var(--space-6); }
 .text h2, .text h3 { margin: var(--space-5) 0 var(--space-2); font: 600 16px/1.4 var(--font-head); }
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
-.site-footer { padding-top: var(--space-4); padding-bottom: var(--space-6); color: var(--muted); font-size: 14px; }
+.site-footer { padding-top: var(--space-4); padding-bottom: var(--space-5); color: var(--muted); font-size: 14px; }
 .site-footer a { color: inherit; }
