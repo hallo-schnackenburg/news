@@ -12,13 +12,14 @@ module News
   ROOT = File.expand_path("..", __dir__)
 
   class Config
-    attr_reader :news_file, :out_dir, :base_url, :site_name
+    attr_reader :news_file, :out_dir, :base_url, :site_name, :noindex
 
     def initialize(env = ENV)
       @news_file = File.expand_path(env.fetch("NEWS_FILE", File.join(ROOT, "tmp", "news.json")))
       @out_dir   = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url  = env.fetch("BASE_URL", "https://news.schnackenburg.de").sub(%r{/+\z}, "")
       @site_name = env.fetch("SITE_NAME", "Neuigkeiten aus Schnackenburg")
+      @noindex   = env["NOINDEX"] == "1" # test deployments: not for search engines, and a grey icon
     end
   end
 

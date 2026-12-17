@@ -67,4 +67,19 @@ class NewsTest < Minitest::Test
       assert_includes File.read(File.join(out, "index.html")), "&lt;b&gt;x&lt;/b&gt; &amp; y"
     end
   end
+  def test_favicon_is_green_and_grey_for_test_deployments
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "news.json")
+      File.write(source, JSON.generate(JSON_FEED))
+      { nil => "news.svg", "1" => "news-dev.svg" }.each do |flag, icon|
+        out = File.join(dir, "_site-#{flag || 0}")
+        News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out, "NOINDEX" => flag)).call
+        index = File.read(File.join(out, "index.html"))
+        assert_includes index, %(href="/shared/icons/#{icon}")
+        assert_equal !flag.nil?, index.include?('name="robots" content="noindex, nofollow"')
+      end
+      %w[news.svg news.png news-dev.svg news-dev.png].each { |f| assert File.exist?(File.join(News::ROOT, "assets", "shared", "icons", f)), f }
+    end
+  end
+
 end

@@ -55,6 +55,8 @@ jobs:
           SOURCE: ${{ inputs.source }}
           BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-news.pages.dev' }}
         run: |
+          # Test deployments (everything but the production data) are not for search engines.
+          if [ "${SOURCE#*/}" != database-production ]; then export NOINDEX=1; fi
           if [ "${SOURCE#*/}" = database-dev ]; then export BASE_URL=https://news.dev.schnackenburg.de; fi
           bin/build
       - name: Publish
