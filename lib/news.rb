@@ -18,7 +18,7 @@ module News
       @news_file = File.expand_path(env.fetch("NEWS_FILE", File.join(ROOT, "tmp", "news.json")))
       @out_dir   = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url  = env.fetch("BASE_URL", "https://news.schnackenburg.de").sub(%r{/+\z}, "")
-      @site_name = env.fetch("SITE_NAME", "Neuigkeiten aus Schnackenburg")
+      @site_name = env.fetch("SITE_NAME", "Schnackenburg News")
       @noindex   = env["NOINDEX"] == "1" # test deployments: not for search engines, and a grey icon
     end
   end
@@ -103,7 +103,7 @@ module News
       FileUtils.rm_rf(@config.out_dir)
       FileUtils.mkdir_p(@config.out_dir)
       FileUtils.cp_r(File.join(ROOT, "assets", "."), @config.out_dir)
-      write("index.html", page("index", "Neuigkeiten", "/", items: feed.items))
+      write("index.html", page("index", "News", "/", items: feed.items))
       feed.items.each { |item| write("#{item.slug}/index.html", page("item", item.title, item.url, item: item)) }
       write("404.html", page("not_found", "Nicht gefunden", "/404.html"))
       write("atom.xml", render("atom", items: feed.items))

@@ -17,7 +17,7 @@ Settings (environment variables):
 | `NEWS_FILE`    | `tmp/news.json`                  | `news.json` of the data repository |
 | `OUT_DIR`      | `_site`                          | where the site is written |
 | `BASE_URL`     | `https://news.schnackenburg.de`  | canonical URLs, the feeds |
-| `SITE_NAME`    | `Neuigkeiten aus Schnackenburg`  | title of the site and the feeds |
+| `SITE_NAME`    | `Schnackenburg News`  | title of the site and the feeds |
 | `CONTENTS_DIR` | `../database/dev`                | data for `bin/data` and `bin/serve` |
 | `CONTENTS_REF` | – | the same as the argument `ref` |
 | `EDITOR_DIR`   | `../editor`                      | the editor repo for `bin/data` (needs its `npm install`) |

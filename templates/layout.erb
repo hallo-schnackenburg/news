@@ -6,7 +6,7 @@
 <% if config.noindex -%>
   <meta name="robots" content="noindex, nofollow">
 <% end -%>
-  <title><%= h [page_title == "Neuigkeiten" ? nil : page_title, config.site_name].compact.join(" – ") %></title>
+  <title><%= h [page_title == "News" ? nil : page_title, config.site_name].compact.join(" – ") %></title>
   <link rel="canonical" href="<%= h absolute(page_url) %>">
   <link rel="alternate" type="application/atom+xml" title="<%= h config.site_name %>" href="/atom.xml">
   <link rel="alternate" type="application/feed+json" title="<%= h config.site_name %>" href="/feed.json">
@@ -17,9 +17,9 @@
 </head>
 <body>
   <header class="page-head wrap">
-    <span class="site-name">Schnackenburg</span>
+    <span class="site-name"><%= h config.site_name %></span>
 <% unless page_url == "/" -%>
-    <a class="back" href="/">← Alle Neuigkeiten</a>
+    <a class="back" href="/">← Alle News</a>
 <% end -%>
   </header>
   <main class="wrap">
