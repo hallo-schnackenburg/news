@@ -87,4 +87,58 @@ class NewsTest < Minitest::Test
     end
   end
 
+
+  EVENT = {
+    "id" => "e1", "title" => "Frühjahrsputz", "start" => "2027-04-03T10:00", "note" => "Handschuhe mitbringen",
+    "places" => [{ "id" => "pl", "name" => "Marktplatz", "address" => "Am Markt, 29493 Schnackenburg", "location" => { "lat" => 53.0370404, "lon" => 11.5670553 } }],
+    "organizers" => [{ "id" => "o", "name" => "Stadt Schnackenburg" }], "links" => [{ "label" => "Mehr", "url" => "https://example.test/mehr" }],
+    "parts" => [{ "title" => "Treffpunkt", "start" => "2027-04-03T10:00" }]
+  }.freeze
+
+  def build_events(event, env = {})
+    item = JSON_FEED["items"].last.merge("events" => [event])
+    result = nil
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "news.json")
+      File.write(source, JSON.generate(JSON_FEED.merge("items" => [item])))
+      out = File.join(dir, "_site")
+      capture_io { News::Builder.new(News::Config.new({ "NEWS_FILE" => source, "OUT_DIR" => out }.merge(env))).call }
+      result = { "index" => File.read(File.join(out, "index.html")), "item" => File.read(Dir[File.join(out, "neuer-termin-*", "index.html")].first),
+                 "tiles" => Dir[File.join(out, "karten", "**", "*.png")].size }
+    end
+    result
+  end
+
+  def test_item_shows_the_events_it_is_about_like_the_calendar
+    Dir.mktmpdir do |cache|
+      x, y = News::Map.position(53.0370404, 11.5670553)
+      (x.floor - 2..x.floor + 2).each { |tx| (y.floor - 1..y.floor + 1).each { |ty| FileUtils.mkdir_p(File.join(cache, "16", tx.to_s)); File.write(File.join(cache, "16", tx.to_s, "#{ty}.png"), "png") } }
+      pages = build_events(EVENT, "TILES_DIR" => cache, "FETCH_TILES" => "0")
+      %w[index item].each do |name|
+        page = pages[name]
+        assert_includes page, "Samstag, 3. April · 10:00 Uhr"
+        assert_includes page, "<dt>Veranstalter</dt><dd>Stadt Schnackenburg</dd>"
+        assert_includes page, "<dt>Ort</dt><dd>Marktplatz, Am Markt, 29493 Schnackenburg</dd>"
+        assert_includes page, "<dt>Hinweis</dt><dd>Handschuhe mitbringen</dd>"
+        assert_includes page, "mlat=53.0370404"
+        assert_equal 15, page.scan(%r{<img src="/karten/16/}).size
+        assert_includes page, "Treffpunkt"
+        assert_includes page, '<a href="https://example.test/mehr">Mehr</a>'
+        refute_includes page, "<h3>" # the title of the item names the event
+      end
+      assert_equal 15, pages["tiles"]
+    end
+  end
+
+  def test_no_map_without_tiles_and_no_box_without_events
+    pages = build_events(EVENT, "TILES_DIR" => Dir.mktmpdir, "FETCH_TILES" => "0")
+    refute_includes pages["item"], "map-box"
+    assert_includes pages["item"], "Samstag, 3. April"
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "news.json")
+      File.write(source, JSON.generate(JSON_FEED))
+      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => File.join(dir, "_site"))).call
+      refute_includes File.read(File.join(dir, "_site", "index.html")), 'class="event"'
+    end
+  end
 end

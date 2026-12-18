@@ -3,5 +3,6 @@
   <article class="panel">
     <p class="meta"><time datetime="<%= h item.published_at %>"><%= date_de(item.day) %>, <%= item.clock %> Uhr</time><%= " · #{h(item.authors.join(', '))}" unless item.authors.empty? %></p>
     <div class="text"><%= markdown(item.text) %></div>
+<%= events_html(item) -%>
   </article>
 </div>
