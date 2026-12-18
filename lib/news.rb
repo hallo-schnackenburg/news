@@ -4,6 +4,7 @@ require "fileutils"
 require "json"
 require "kramdown"
 require "kramdown-parser-gfm"
+require "shellwords"
 require "time"
 require_relative "map"
 
@@ -136,6 +137,15 @@ module News
     def h(text) = CGI.escapeHTML(text.to_s)
     def markdown(text) = Kramdown::Document.new(News.autolink(text), input: "GFM", hard_wrap: false).to_html.gsub(%r{<a href="(https?://)}, '<a rel="noopener" href="\1')
     def absolute(path) = "#{config.base_url}#{path}"
+
+    # The note under every page: when it was built, from which code and which data (as far as git knows them).
+    def build_stamp
+      @@build_stamp ||= begin
+        commit = ->(dir) { `git -C #{dir.to_s.shellescape} rev-parse --short=7 HEAD 2>/dev/null`.strip.then { |c| c.empty? ? nil : c } }
+        ENV["TZ"] ||= "Europe/Berlin"
+        ["Gebaut am #{Time.now.strftime("%d.%m.%Y, %H:%M")}", "Code #{commit.(ROOT) || "unbekannt"}", "Daten #{ENV["DATA_COMMIT"] || "unbekannt"}"].join(" · ")
+      end
+    end
     def date_de(date) = News.date_de(date)
     def place_text(places) = News.place_text(places)
     def weekday(date) = WEEKDAYS[date.wday]

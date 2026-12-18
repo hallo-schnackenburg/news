@@ -50,6 +50,8 @@ jobs:
           esac
           mkdir -p tmp
           cp "$path" tmp/news.json
+          # shown under every page: the commit of the data the news were made from
+          echo "DATA_COMMIT=$(git -C "$RUNNER_TEMP/artifacts" rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
       - name: Build
         env:
           SOURCE: ${{ inputs.source }}

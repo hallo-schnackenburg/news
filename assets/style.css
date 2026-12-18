@@ -36,3 +36,8 @@ main { padding-bottom: var(--space-6); }
 .map__grid { position: absolute; left: 50%; top: 50%; display: grid; }
 .map__grid img { display: block; }
 .map__pin { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); border: 3px solid var(--foreground); box-sizing: border-box; }
+
+.build { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-7); padding-bottom: var(--space-5); color: var(--muted); font-size: 12px; }
+.build-toggle { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.6; }
+.build-toggle:hover, .build-toggle[aria-expanded='true'] { opacity: 1; }
+.build span[hidden] { display: none; }

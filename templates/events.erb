@@ -1,0 +1,48 @@
+<% item.events.each do |event| -%>
+<section class="event">
+<%   unless item.events.size == 1 && item.title.include?(event.title) -%>
+  <h3><%= h event.title %></h3>
+<%   end -%>
+  <p class="when"><%= h when_text(event) %></p>
+<%   if event.organizers.any? || event.places.any? || event.note.to_s != "" -%>
+  <dl class="facts">
+<%     unless event.organizers.empty? -%>
+    <dt>Veranstalter</dt><dd><%= h event.organizers.map { |o| o["name"] }.join(", ") %></dd>
+<%     end -%>
+<%     unless event.places.empty? -%>
+    <dt>Ort</dt><dd><%= h place_text(event.places) %></dd>
+<%     end -%>
+<%     if event.note.to_s != "" -%>
+    <dt>Hinweis</dt><dd><%= h event.note %></dd>
+<%     end -%>
+  </dl>
+<%   end -%>
+<%   if (found = map(event)) -%>
+<%     place, map = found -%>
+  <div class="map-box">
+    <a class="map" href="https://www.openstreetmap.org/?mlat=<%= map.lat %>&amp;mlon=<%= map.lon %>#map=17/<%= map.lat %>/<%= map.lon %>" aria-label="Karte: <%= h place["name"] %>">
+      <span class="map__grid" style="grid-template-columns:repeat(<%= map.columns %>,256px);margin:-<%= map.top.round %>px 0 0 -<%= map.left.round %>px"><% map.tiles.each do |x, y| %><img src="/karten/<%= News::Map::ZOOM %>/<%= x %>/<%= y %>.png" width="256" height="256" alt="" loading="lazy"><% end %></span>
+      <span class="map__pin"></span>
+    </a>
+    <p class="attribution"><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ©</p>
+  </div>
+<%   end -%>
+<%   if event.parts.any? -%>
+  <table class="parts">
+<%     previous = nil -%>
+<%     event.parts.each do |part| -%>
+<%       day = Date.parse(part.start[0, 10]) -%>
+    <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h News.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
+<%       previous = day -%>
+<%     end -%>
+  </table>
+<%   end -%>
+<%   if event.links.any? -%>
+  <ul class="links">
+<%     event.links.each do |link| -%>
+    <li><a href="<%= h link["url"] %>"><%= h link["label"] %></a></li>
+<%     end -%>
+  </ul>
+<%   end -%>
+</section>
+<% end -%>

@@ -141,4 +141,20 @@ class NewsTest < Minitest::Test
       refute_includes File.read(File.join(dir, "_site", "index.html")), 'class="event"'
     end
   end
+
+  def test_build_stamp_only_where_the_site_is_not_for_search_engines
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "news.json")
+      File.write(source, JSON.generate(JSON_FEED))
+      { nil => false, "1" => true }.each do |flag, shown|
+        out = File.join(dir, "_site-#{flag || 0}")
+        capture_io { News::Builder.new(News::Config.new({ "NEWS_FILE" => source, "OUT_DIR" => out }.merge(flag ? { "NOINDEX" => flag } : {}))).call }
+        %w[index.html neuer-termin-fruehjahrsputz-n420c9/index.html].each do |file|
+          page = File.read(File.join(out, file))
+          assert_equal shown, page.include?("build-toggle"), file
+          assert_match(/Gebaut am \d\d\.\d\d\.\d{4}, \d\d:\d\d · Code \S+ · Daten unbekannt/, page) if shown
+        end
+      end
+    end
+  end
 end
