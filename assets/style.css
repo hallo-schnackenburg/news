@@ -4,7 +4,8 @@
 
 :root { --wrap: 40rem; }
 .item { margin: 0 0 var(--space-3); }
-.panel h1 + .meta { margin: var(--space-2) 0 var(--space-4); }
+article.panel > .meta { margin: 0 0 var(--space-4); }
+.page-title h1 { overflow-wrap: break-word; hyphens: auto; }
 .item h2 { margin: 0 0 var(--space-1); font: 600 16px/1.4 var(--font-head); letter-spacing: -0.01em; }
 .item h2 a { color: inherit; text-decoration: none; }
 .item h2 a:hover { text-decoration: underline; }
@@ -12,6 +13,5 @@
 .text h2, .text h3 { margin: var(--space-5) 0 var(--space-2); font: 600 16px/1.4 var(--font-head); }
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
-.site-footer { padding-top: var(--space-4); padding-bottom: var(--space-5); color: var(--muted); font-size: 14px; }
-.site-footer a { color: inherit; }
-main > .panel:first-child { margin-top: var(--space-6); }
+main { padding-bottom: var(--space-6); }
+.title-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }

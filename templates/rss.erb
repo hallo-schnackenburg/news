@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title><%= h config.site_name %></title>
+    <link><%= h absolute("/") %></link>
+    <description><%= h config.site_name %></description>
+    <language>de</language>
+    <lastBuildDate><%= feed.updated.rfc2822 %></lastBuildDate>
+<% items.each do |item| -%>
+    <item>
+      <title><%= h item.title %></title>
+      <link><%= h absolute(item.url) %></link>
+      <guid isPermaLink="false">tag:schnackenburg.de,2026:news:<%= h item.id %></guid>
+      <pubDate><%= item.time.rfc2822 %></pubDate>
+<% item.authors.each do |author| -%>
+      <dc:creator><%= h author %></dc:creator>
+<% end -%>
+      <description><%= h markdown(item.text) %></description>
+    </item>
+<% end -%>
+  </channel>
+</rss>

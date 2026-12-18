@@ -1,6 +1,6 @@
 # news
 
-The news of Schnackenburg as a small static site: a list, a page for each item, and the feeds `atom.xml` and `feed.json`. A client of `news.json`, which the CI of the data repository makes from its published news (editor: `core/src/news-feed.ts`) and keeps on the branch `artifacts`.
+The news of Schnackenburg as a small static site: a list, a page for each item, and the feeds `atom.xml` and `rss.xml`. A client of `news.json`, which the CI of the data repository makes from its published news (editor: `core/src/news-feed.ts`) and keeps on the branch `artifacts`.
 
 ```sh
 bundle install
@@ -17,7 +17,7 @@ Settings (environment variables):
 | `NEWS_FILE`    | `tmp/news.json`                  | `news.json` of the data repository |
 | `OUT_DIR`      | `_site`                          | where the site is written |
 | `BASE_URL`     | `https://news.schnackenburg.de`  | canonical URLs, the feeds |
-| `SITE_NAME`    | `Schnackenburg News`  | title of the site and the feeds |
+| `SITE_NAME`    | `Schnackenburg Neuigkeiten`  | title of the site and the feeds |
 | `CONTENTS_DIR` | `../database/dev`                | data for `bin/data` and `bin/serve` |
 | `CONTENTS_REF` | – | the same as the argument `ref` |
 | `EDITOR_DIR`   | `../editor`                      | the editor repo for `bin/data` (needs its `npm install`) |
@@ -25,4 +25,4 @@ Settings (environment variables):
 
 An item with a moment of publication (`published_at`) still to come is not in `news.json`, so the site shows it only after the next run of the artifacts job after that moment.
 
-Layout: `lib/news.rb` (loading, addresses, build), `templates/` (ERB: `layout`, `index`, `item`, `atom`), `assets/style.css`.
+Layout: `lib/news.rb` (loading, addresses, build), `templates/` (ERB: `layout`, `index`, `item`, `atom`, `rss`), `assets/style.css`.

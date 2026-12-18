@@ -7,7 +7,7 @@ require "kramdown-parser-gfm"
 require "time"
 
 # The news site: a client of news.json (what the CI of the data repository makes from its published news, core/src/news-feed.ts).
-# It makes a list, a page for each item, and the feeds (Atom and JSON Feed). Nothing else is read.
+# It makes a list, a page for each item, and the feeds (Atom and RSS). Nothing else is read.
 module News
   ROOT = File.expand_path("..", __dir__)
 
@@ -18,7 +18,7 @@ module News
       @news_file = File.expand_path(env.fetch("NEWS_FILE", File.join(ROOT, "tmp", "news.json")))
       @out_dir   = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url  = env.fetch("BASE_URL", "https://news.schnackenburg.de").sub(%r{/+\z}, "")
-      @site_name = env.fetch("SITE_NAME", "Schnackenburg News")
+      @site_name = env.fetch("SITE_NAME", "Schnackenburg Neuigkeiten")
       @noindex   = env["NOINDEX"] == "1" # test deployments: not for search engines, and a grey icon
     end
   end
@@ -59,6 +59,15 @@ module News
 
   MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
 
+  # The day of a moment in Berlin, whatever time zone the machine has.
+  def self.berlin_day(time)
+    zone = ENV["TZ"]
+    ENV["TZ"] = "Europe/Berlin"
+    time.localtime.to_date
+  ensure
+    zone ? ENV["TZ"] = zone : ENV.delete("TZ")
+  end
+
   def self.date_de(date) = "#{date.day}. #{MONTHS[date.month - 1]} #{date.year}"
 
   # The items of news.json, newest first.
@@ -80,6 +89,9 @@ module News
     end
 
     def updated = items.first&.time || Time.iso8601(generated)
+
+    # The day the data were made (shown as "Stand").
+    def made_on = News.berlin_day(Time.iso8601(generated))
   end
 
   # Renders what a page needs; `h` escapes, `markdown` turns the text of an item into HTML.
@@ -91,6 +103,7 @@ module News
     def markdown(text) = Kramdown::Document.new(News.autolink(text), input: "GFM", hard_wrap: false).to_html.gsub(%r{<a href="(https?://)}, '<a rel="noopener" href="\1')
     def absolute(path) = "#{config.base_url}#{path}"
     def date_de(date) = News.date_de(date)
+    def stand = feed.generated.empty? ? nil : feed.made_on.strftime("%d.%m.%Y")
     def get_binding = binding
   end
 
@@ -103,11 +116,11 @@ module News
       FileUtils.rm_rf(@config.out_dir)
       FileUtils.mkdir_p(@config.out_dir)
       FileUtils.cp_r(File.join(ROOT, "assets", "."), @config.out_dir)
-      write("index.html", page("index", "News", "/", items: feed.items))
+      write("index.html", page("index", "Neuigkeiten", "/", items: feed.items))
       feed.items.each { |item| write("#{item.slug}/index.html", page("item", item.title, item.url, item: item)) }
       write("404.html", page("not_found", "Nicht gefunden", "/404.html"))
       write("atom.xml", render("atom", items: feed.items))
-      write("feed.json", JSON.pretty_generate(json_feed(feed)))
+      write("rss.xml", render("rss", items: feed.items))
       puts "#{feed.items.size} items built into #{@config.out_dir}"
     end
 
@@ -129,20 +142,6 @@ module News
       target = File.join(@config.out_dir, path)
       FileUtils.mkdir_p(File.dirname(target))
       File.write(target, content)
-    end
-
-    def json_feed(feed)
-      {
-        version: "https://jsonfeed.org/version/1.1",
-        title: @config.site_name,
-        home_page_url: "#{@config.base_url}/",
-        feed_url: "#{@config.base_url}/feed.json",
-        language: "de",
-        items: feed.items.map do |i|
-          { id: i.id, url: "#{@config.base_url}#{i.url}", title: i.title, content_html: @context.markdown(i.text),
-            date_published: i.published_at, authors: i.authors.map { |a| { name: a.to_s } } }
-        end
-      }
     end
   end
 end

@@ -6,10 +6,10 @@
 <% if config.noindex -%>
   <meta name="robots" content="noindex, nofollow">
 <% end -%>
-  <title><%= h [page_title == "News" ? nil : page_title, config.site_name].compact.join(" – ") %></title>
+  <title><%= h [page_title == "Neuigkeiten" ? nil : page_title, config.site_name].compact.join(" – ") %></title>
   <link rel="canonical" href="<%= h absolute(page_url) %>">
   <link rel="alternate" type="application/atom+xml" title="<%= h config.site_name %>" href="/atom.xml">
-  <link rel="alternate" type="application/feed+json" title="<%= h config.site_name %>" href="/feed.json">
+  <link rel="alternate" type="application/rss+xml" title="<%= h config.site_name %>" href="/rss.xml">
 <% icon = "news#{'-dev' if config.noindex}" -%>
   <link rel="icon" type="image/svg+xml" href="/shared/icons/<%= icon %>.svg">
   <link rel="apple-touch-icon" href="/shared/icons/<%= icon %>.png">
@@ -17,14 +17,18 @@
 </head>
 <body>
   <header class="page-head wrap">
-    <span class="site-name"><%= h config.site_name %></span>
+    <div class="page-head__top">
+      <span class="site-name">Schnackenburg</span>
+<% if page_url == "/" && stand -%>
+      <span class="meta">Stand <%= stand %></span>
+<% end -%>
+    </div>
 <% unless page_url == "/" -%>
-    <a class="back" href="/">← Alle News</a>
+    <a class="back" href="/">← Alle Neuigkeiten</a>
 <% end -%>
   </header>
   <main class="wrap">
 <%= body %>
   </main>
-  <footer class="site-footer wrap"><a href="/atom.xml">Atom</a> · <a href="/feed.json">JSON Feed</a></footer>
 </body>
 </html>

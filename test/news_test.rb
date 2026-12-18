@@ -51,9 +51,14 @@ class NewsTest < Minitest::Test
       atom = File.read(File.join(out, "atom.xml"))
       assert_includes atom, "<id>tag:schnackenburg.de,2026:news:01m9dm7h0jveyte6qbchn420c9</id>"
       assert_includes atom, "https://example.test/#{slug}/"
-      json = JSON.parse(File.read(File.join(out, "feed.json")))
-      assert_equal 2, json["items"].size
-      assert_equal "2026-12-09T20:24:00+01:00", json["items"].first["date_published"]
+      rss = File.read(File.join(out, "rss.xml"))
+      assert_includes rss, "<rss version=\"2.0\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+      assert_includes rss, "<guid isPermaLink=\"false\">tag:schnackenburg.de,2026:news:01m9dm7h0jveyte6qbchn420c9</guid>"
+      assert_includes index, "<h1>Neuigkeiten</h1>"
+      assert_includes index, 'href="/rss.xml"'
+      refute File.exist?(File.join(out, "feed.json"))
+      assert_includes index, "Stand 09.12.2026"
+      assert_includes index, 'href="/atom.xml">Abonnieren'
     end
   end
 
