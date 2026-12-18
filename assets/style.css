@@ -2,7 +2,7 @@
 @import url('shared/tokens.css');
 @import url('shared/components.css');
 
-:root { --wrap: 40rem; }
+:root { --wrap: 42rem; }
 .item { margin: 0 0 var(--space-3); }
 article.panel > .meta { margin: 0 0 var(--space-4); }
 .page-title h1 { overflow-wrap: break-word; hyphens: auto; }
