@@ -1,7 +1,5 @@
-<article class="item">
-  <div class="page-title">
-    <h1><%= h item.title %></h1>
-    <p class="meta"><time datetime="<%= h item.published_at %>"><%= date_de(item.day) %>, <%= item.clock %> Uhr</time><%= " · #{h(item.authors.join(', '))}" unless item.authors.empty? %></p>
-  </div>
-  <div class="page-body text"><%= markdown(item.text) %></div>
+<article class="panel">
+  <h1><%= h item.title %></h1>
+  <p class="meta"><time datetime="<%= h item.published_at %>"><%= date_de(item.day) %>, <%= item.clock %> Uhr</time><%= " · #{h(item.authors.join(', '))}" unless item.authors.empty? %></p>
+  <div class="text"><%= markdown(item.text) %></div>
 </article>
