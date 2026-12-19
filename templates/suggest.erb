@@ -1,0 +1,14 @@
+<div class="page-title"><h1>Neuigkeit vorschlagen</h1></div>
+<div class="page-body">
+  <form class="suggest panel" data-id="<%= h config.id_base_url %>" novalidate>
+    <label class="label" for="title">Titel</label>
+    <textarea class="field grow" id="title" name="title" rows="1" maxlength="100" required></textarea>
+    <label class="label" for="text">Text</label>
+    <textarea class="field grow" id="text" name="text" rows="6" maxlength="4000" required></textarea>
+
+    <div class="send">
+      <button class="button" type="submit">Senden</button>
+      <p class="problem" role="alert" hidden></p>
+    </div>
+  </form>
+</div>

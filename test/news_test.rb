@@ -35,6 +35,27 @@ class NewsTest < Minitest::Test
     assert_equal "Christian Järnecke, Samtgemeindebürgermeister", News::Feed.new(JSON_FEED).items.last.authors.first.to_s
   end
 
+  def test_build_writes_the_form_to_suggest_news_and_the_page_that_thanks
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "news.json")
+      File.write(source, JSON.generate(JSON_FEED))
+      out = File.join(dir, "_site")
+      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out, "ID_BASE_URL" => "https://id.example.test/")).call
+      form = File.read(File.join(out, "vorschlagen", "index.html"))
+      assert_includes form, "<h1>Neuigkeit vorschlagen</h1>"
+      assert_includes form, 'data-id="https://id.example.test"'
+      assert_includes form, 'name="title"'
+      assert_includes form, 'name="text"'
+      assert_includes form, '<script src="/suggest.js" defer></script>'
+      assert_includes File.read(File.join(out, "index.html")), 'href="/vorschlagen/"'
+      ok = File.read(File.join(out, "ok", "index.html"))
+      assert_includes ok, "data-flash-title"
+      assert_includes ok, '<meta name="robots" content="noindex, nofollow">'
+      assert_includes ok, '<script src="/ok.js" defer></script>'
+      assert File.exist?(File.join(out, "suggest.js"))
+    end
+  end
+
   def test_build_writes_list_pages_and_feeds
     Dir.mktmpdir do |dir|
       source = File.join(dir, "news.json")

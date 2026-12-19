@@ -13,13 +13,24 @@ require_relative "map"
 module News
   ROOT = File.expand_path("..", __dir__)
 
+  # Settings for local work from a file `.env` (NAME=value per line); what the environment has already wins.
+  def self.load_env_file(path = File.join(ROOT, ".env"))
+    return unless File.file?(path)
+    File.readlines(path, chomp: true).each do |line|
+      name, value = line.strip.sub(/\Aexport\s+/, "").split("=", 2)
+      next if name.nil? || name.start_with?("#") || value.nil?
+      ENV[name] ||= value.strip.sub(/\A(["'])(.*)\1\z/, '\2')
+    end
+  end
+
   class Config
-    attr_reader :news_file, :out_dir, :base_url, :site_name, :noindex, :tiles_dir, :fetch_tiles
+    attr_reader :news_file, :out_dir, :base_url, :id_base_url, :site_name, :noindex, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
       @news_file = File.expand_path(env.fetch("NEWS_FILE", File.join(ROOT, "tmp", "news.json")))
       @out_dir   = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url  = env.fetch("BASE_URL", "https://news.schnackenburg.de").sub(%r{/+\z}, "")
+      @id_base_url = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/") # the sign-in service (the form to suggest news asks it who is there)
       @site_name = env.fetch("SITE_NAME", "Schnackenburg Neuigkeiten")
       @tiles_dir = File.expand_path(env.fetch("TILES_DIR", File.join(ROOT, "tmp", "tiles")))
       @fetch_tiles = env["FETCH_TILES"] != "0" # 0: only the tiles in the cache (tests, offline)
@@ -181,6 +192,8 @@ module News
       FileUtils.cp_r(File.join(ROOT, "assets", "."), @config.out_dir)
       write("index.html", page("index", "Neuigkeiten", "/", items: feed.items))
       feed.items.each { |item| write("#{item.slug}/index.html", page("item", item.title, item.url, item: item)) }
+      write("vorschlagen/index.html", page("suggest", "Neuigkeit vorschlagen", "/vorschlagen/"))
+      write("ok/index.html", page("ok", "Vielen Dank", "/ok/"))
       write("404.html", page("not_found", "Nicht gefunden", "/404.html"))
       write("atom.xml", render("atom", items: feed.items))
       write("rss.xml", render("rss", items: feed.items))
