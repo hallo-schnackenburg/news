@@ -1,5 +1,6 @@
 # Builds the news site from the database (entries.sqlite) of a data repository and publishes it on Cloudflare Pages (project schnackenburg-news; the dev data: schnackenburg-news-dev, on https://news.dev.schnackenburg.de). Started by
-# the job `artifacts` of the data repository when entries.sqlite changed (the editor's consumers.yaml), or by hand.
+# the job `artifacts` of the data repository when entries.sqlite changed (the editor's consumers.yaml), by the schedule below (a news item appears when its time has come), or by hand.
+# The schedule uses the variable SCHEDULE_SOURCE of this repository, the production repository if it is not set.
 #
 #   source  the data repository (owner/name); the production repository gives the main branch of the project, any other one its own branch
 #           (database-dev: its own project)
@@ -36,12 +37,15 @@ on:
         type: string
         default: ''
 
+  schedule:
+    - cron: '7 * * * *'
+
 permissions:
   contents: read
   pull-requests: write
 
 concurrency:
-  group: build-${{ inputs.source }}-${{ inputs.ref }}-${{ inputs.branch }}
+  group: build-${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}-${{ inputs.ref || 'main' }}-${{ inputs.branch }}
   cancel-in-progress: true
 
 jobs:
@@ -56,8 +60,8 @@ jobs:
           bundler-cache: true
       - name: Get entries.sqlite
         env:
-          SOURCE: ${{ inputs.source }}
-          REF: ${{ inputs.ref }}
+          SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
+          REF: ${{ inputs.ref || 'main' }}
         run: |
           # git, not raw.githubusercontent.com: that is cached for minutes
           case "$REF" in
@@ -71,7 +75,7 @@ jobs:
           echo "DATA_COMMIT=$(git -C "$RUNNER_TEMP/artifacts" rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
       - name: Build
         env:
-          SOURCE: ${{ inputs.source }}
+          SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
           BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-news-production.pages.dev' }}
           ID_BASE_URL: ${{ vars.ID_BASE_URL }}
           PREVIEW: ${{ (inputs.branch != '' || (inputs.ref != '' && inputs.ref != 'main')) && 'yes' || '' }}
@@ -94,8 +98,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           BRANCH_OVERRIDE: ${{ inputs.branch }}
-          SOURCE: ${{ inputs.source }}
-          REF: ${{ inputs.ref }}
+          SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
+          REF: ${{ inputs.ref || 'main' }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::The secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are missing in this repository."
@@ -124,13 +128,13 @@ jobs:
       # What a pull request of the data repository gets: the address of the preview as a comment there (the same one is updated at every push).
       - name: Name of the data repository
         id: source
-        if: startsWith(inputs.ref, 'pr/')
+        if: startsWith(inputs.ref || 'main', 'pr/')
         run: echo "name=${SOURCE#*/}" >> "$GITHUB_OUTPUT"
         env:
-          SOURCE: ${{ inputs.source }}
+          SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
       - name: Token for the data repository
         id: app
-        if: startsWith(inputs.ref, 'pr/')
+        if: startsWith(inputs.ref || 'main', 'pr/')
         uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.DISPATCH_APP_ID }}
@@ -138,11 +142,11 @@ jobs:
           owner: hallo-schnackenburg
           repositories: ${{ steps.source.outputs.name }}
       - name: Comment on the pull request
-        if: startsWith(inputs.ref, 'pr/')
+        if: startsWith(inputs.ref || 'main', 'pr/')
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          SOURCE: ${{ inputs.source }}
-          NUMBER: ${{ inputs.ref }}
+          SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
+          NUMBER: ${{ inputs.ref || 'main' }}
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           number="${NUMBER#pr/}"

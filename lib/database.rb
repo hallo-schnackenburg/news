@@ -6,6 +6,9 @@ module News
   # gets. The site decides itself what it makes of it: the published news (an entry of the type `content` and the kind `news` whose moment of
   # publication has come), with the text, the authors (and the function they are named in), and the dates of the events they are about. A database without news gives a site without news.
   class Database
+    # The form of entries.sqlite this reads (core/scripts/sqlite-write.ts, SQLITE_VERSION): another one is an error, not a guess.
+    VERSION = 2
+
     def initialize(path)
       raise "#{path} does not exist: make it with bin/data (or set DATABASE_FILE)" unless File.exist?(path)
       @path = path
@@ -15,6 +18,8 @@ module News
     def feed_data(now: Time.now)
       require "sqlite3"
       db = SQLite3::Database.new(@path, readonly: true)
+      version = db.get_first_value("PRAGMA user_version")
+      raise "#{@path} has version #{version}, this reads version #{VERSION}: make it again with the editor of the same state (gh workflow run validate.yml in the data repository)" unless version == VERSION
       items = db.execute("SELECT id, title, data FROM entries WHERE type = 'content' AND kind = 'news'").filter_map { |id, title, json| item(db, now, id, title, JSON.parse(json)) }
       { "generated" => generated(db, now), "items" => items }
     ensure

@@ -184,6 +184,7 @@ class NewsTest < Minitest::Test
     require "sqlite3"
     path = File.join(dir, "entries.sqlite")
     db = SQLite3::Database.new(path)
+    db.execute("PRAGMA user_version = 2")
     db.execute_batch(<<~SQL)
       CREATE TABLE entries (id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, kind TEXT, data TEXT NOT NULL);
       CREATE TABLE texts (entry TEXT NOT NULL, role TEXT NOT NULL, markdown TEXT NOT NULL);
@@ -245,5 +246,14 @@ class NewsTest < Minitest::Test
   def test_a_missing_database_is_an_error
     error = assert_raises(RuntimeError) { News::Feed.from_database("/nonexistent/entries.sqlite") }
     assert_includes error.message, "does not exist"
+  end
+
+  def test_a_database_of_another_version_is_an_error
+    Dir.mktmpdir do |dir|
+      path = make_database(dir)
+      SQLite3::Database.new(path) { |db| db.execute("PRAGMA user_version = 1") }
+      error = assert_raises(RuntimeError) { News::Feed.from_database(path) }
+      assert_includes error.message, "has version 1"
+    end
   end
 end
