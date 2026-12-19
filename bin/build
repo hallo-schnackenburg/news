@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Builds the site from news.json into _site/.
+# Builds the site from entries.sqlite into _site/.
 require "bundler/setup"
 require_relative "../lib/news"
 

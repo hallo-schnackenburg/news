@@ -6,9 +6,10 @@ require "kramdown"
 require "kramdown-parser-gfm"
 require "shellwords"
 require "time"
+require_relative "database"
 require_relative "map"
 
-# The news site: a client of news.json (what the CI of the data repository makes from its published news, core/src/news-feed.ts).
+# The news site: a client of the database of a data repository (entries.sqlite, see database.rb): it decides itself which of the entries it shows.
 # It makes a list, a page for each item, and the feeds (Atom and RSS). Nothing else is read.
 module News
   ROOT = File.expand_path("..", __dir__)
@@ -24,10 +25,10 @@ module News
   end
 
   class Config
-    attr_reader :news_file, :out_dir, :base_url, :id_base_url, :site_name, :noindex, :tiles_dir, :fetch_tiles
+    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :noindex, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
-      @news_file = File.expand_path(env.fetch("NEWS_FILE", File.join(ROOT, "tmp", "news.json")))
+      @database_file = File.expand_path(env.fetch("DATABASE_FILE", File.join(ROOT, "tmp", "entries.sqlite")))
       @out_dir   = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url  = env.fetch("BASE_URL", "https://news.schnackenburg.de").sub(%r{/+\z}, "")
       @id_base_url = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/") # the sign-in service (the form to suggest news asks it who is there)
@@ -111,14 +112,12 @@ module News
 
   def self.date_de(date) = "#{date.day}. #{MONTHS[date.month - 1]} #{date.year}"
 
-  # The items of news.json, newest first.
+  # The published news, newest first.
   class Feed
     attr_reader :generated, :items
 
-    def self.load(path)
-      raise "#{path} does not exist: make it with bin/data (or set NEWS_FILE)" unless File.exist?(path)
-      new(JSON.parse(File.read(path)))
-    end
+    # The news of the database at `now`.
+    def self.from_database(path, now: Time.now) = new(Database.new(path).feed_data(now: now))
 
     def initialize(json)
       @generated = json["generated"].to_s
@@ -182,10 +181,11 @@ module News
   end
 
   class Builder
-    def initialize(config = Config.new) = @config = config
+    # `feed`: the news to build the site from, instead of those of the database of the configuration.
+    def initialize(config = Config.new, feed: nil) = (@config, @feed = config, feed)
 
     def call
-      feed = Feed.load(@config.news_file)
+      feed = @feed || Feed.from_database(@config.database_file)
       @context = Context.new(@config, feed)
       FileUtils.rm_rf(@config.out_dir)
       FileUtils.mkdir_p(@config.out_dir)

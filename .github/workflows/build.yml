@@ -1,9 +1,9 @@
-# Builds the news site from the news.json of a data repository and publishes it on Cloudflare Pages (project schnackenburg-news; the dev data: schnackenburg-news-dev, on https://news.dev.schnackenburg.de). Started by
-# the job `artifacts` of the data repository when news.json changed (the editor's consumers.yaml), or by hand.
+# Builds the news site from the database (entries.sqlite) of a data repository and publishes it on Cloudflare Pages (project schnackenburg-news; the dev data: schnackenburg-news-dev, on https://news.dev.schnackenburg.de). Started by
+# the job `artifacts` of the data repository when entries.sqlite changed (the editor's consumers.yaml), or by hand.
 #
 #   source  the data repository (owner/name); the production repository gives the main branch of the project, any other one its own branch
 #           (database-dev: its own project)
-#   ref     `main`: the news.json of the branch `artifacts`; `pr/<number>`: the one a pull request made (branch `previews`, pr/<number>/news.json),
+#   ref     `main`: the entries.sqlite of the branch `artifacts`; `pr/<number>`: the one a pull request made (branch `previews`, pr/<number>/entries.sqlite),
 #           the address of its deployment is then put into a comment of the pull request
 #
 # Needs the secrets CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID, and optionally the variable BASE_URL (the address of the site).
@@ -54,25 +54,25 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
-      - name: Get news.json
+      - name: Get entries.sqlite
         env:
           SOURCE: ${{ inputs.source }}
           REF: ${{ inputs.ref }}
         run: |
           # git, not raw.githubusercontent.com: that is cached for minutes
           case "$REF" in
-            main) git clone --quiet --depth 1 --branch artifacts "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/news.json" ;;
-            pr/*) git clone --quiet --depth 1 --branch previews "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/$REF/news.json" ;;
+            main) git clone --quiet --depth 1 --branch artifacts "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/entries.sqlite" ;;
+            pr/*) git clone --quiet --depth 1 --branch previews "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/$REF/entries.sqlite" ;;
             *) echo "::error::ref must be main or pr/<number>"; exit 1 ;;
           esac
           mkdir -p tmp
-          cp "$path" tmp/news.json
+          cp "$path" tmp/entries.sqlite
           # shown under every page: the commit of the data the news were made from
           echo "DATA_COMMIT=$(git -C "$RUNNER_TEMP/artifacts" rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
       - name: Build
         env:
           SOURCE: ${{ inputs.source }}
-          BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-news.pages.dev' }}
+          BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-news-production.pages.dev' }}
           ID_BASE_URL: ${{ vars.ID_BASE_URL }}
           PREVIEW: ${{ (inputs.branch != '' || (inputs.ref != '' && inputs.ref != 'main')) && 'yes' || '' }}
         run: |
@@ -105,8 +105,7 @@ jobs:
           env="${name#database-}"    # production, dev
           # The test environment of the data (dev) has a project of its own, so that it can have its own domain (a custom domain belongs to the
           # production branch of a project).
-          project=schnackenburg-news
-          if [ "$env" = dev ]; then project="$project-dev"; fi
+          project="schnackenburg-news-$env"   # schnackenburg-news-production, schnackenburg-news-dev
           if [ "$REF" = main ]; then
             branch=main
           else

@@ -40,7 +40,7 @@ class NewsTest < Minitest::Test
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(JSON_FEED))
       out = File.join(dir, "_site")
-      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out, "ID_BASE_URL" => "https://id.example.test/")).call
+      News::Builder.new(News::Config.new("OUT_DIR" => out, "ID_BASE_URL" => "https://id.example.test/"), feed: News::Feed.new(JSON.parse(File.read(source)))).call
       form = File.read(File.join(out, "vorschlagen", "index.html"))
       assert_includes form, "<h1>Neuigkeit vorschlagen</h1>"
       assert_includes form, 'data-id="https://id.example.test"'
@@ -61,7 +61,7 @@ class NewsTest < Minitest::Test
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(JSON_FEED))
       out = File.join(dir, "_site")
-      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out, "BASE_URL" => "https://example.test/")).call
+      News::Builder.new(News::Config.new("OUT_DIR" => out, "BASE_URL" => "https://example.test/"), feed: News::Feed.new(JSON.parse(File.read(source)))).call
       index = File.read(File.join(out, "index.html"))
       assert_includes index, "Am Montag wird das Wasser abgestellt"
       assert_includes index, "9. Dezember 2026, 16:00 Uhr"
@@ -89,7 +89,7 @@ class NewsTest < Minitest::Test
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(json))
       out = File.join(dir, "_site")
-      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out)).call
+      News::Builder.new(News::Config.new("OUT_DIR" => out), feed: News::Feed.new(JSON.parse(File.read(source)))).call
       assert_includes File.read(File.join(out, "index.html")), "&lt;b&gt;x&lt;/b&gt; &amp; y"
     end
   end
@@ -99,7 +99,7 @@ class NewsTest < Minitest::Test
       File.write(source, JSON.generate(JSON_FEED))
       { nil => "news.svg", "1" => "news-dev.svg" }.each do |flag, icon|
         out = File.join(dir, "_site-#{flag || 0}")
-        News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => out, "NOINDEX" => flag)).call
+        News::Builder.new(News::Config.new("OUT_DIR" => out, "NOINDEX" => flag), feed: News::Feed.new(JSON.parse(File.read(source)))).call
         index = File.read(File.join(out, "index.html"))
         assert_includes index, %(href="/shared/icons/#{icon}")
         assert_equal !flag.nil?, index.include?('name="robots" content="noindex, nofollow"')
@@ -123,7 +123,7 @@ class NewsTest < Minitest::Test
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(JSON_FEED.merge("items" => [item])))
       out = File.join(dir, "_site")
-      capture_io { News::Builder.new(News::Config.new({ "NEWS_FILE" => source, "OUT_DIR" => out }.merge(env))).call }
+      capture_io { News::Builder.new(News::Config.new({ "OUT_DIR" => out }.merge(env)), feed: News::Feed.new(JSON.parse(File.read(source)))).call }
       result = { "index" => File.read(File.join(out, "index.html")), "item" => File.read(Dir[File.join(out, "neuer-termin-*", "index.html")].first),
                  "tiles" => Dir[File.join(out, "karten", "**", "*.png")].size }
     end
@@ -158,7 +158,7 @@ class NewsTest < Minitest::Test
     Dir.mktmpdir do |dir|
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(JSON_FEED))
-      News::Builder.new(News::Config.new("NEWS_FILE" => source, "OUT_DIR" => File.join(dir, "_site"))).call
+      News::Builder.new(News::Config.new("OUT_DIR" => File.join(dir, "_site")), feed: News::Feed.new(JSON.parse(File.read(source)))).call
       refute_includes File.read(File.join(dir, "_site", "index.html")), 'class="event"'
     end
   end
@@ -169,7 +169,7 @@ class NewsTest < Minitest::Test
       File.write(source, JSON.generate(JSON_FEED))
       { nil => false, "1" => true }.each do |flag, shown|
         out = File.join(dir, "_site-#{flag || 0}")
-        capture_io { News::Builder.new(News::Config.new({ "NEWS_FILE" => source, "OUT_DIR" => out }.merge(flag ? { "NOINDEX" => flag } : {}))).call }
+        capture_io { News::Builder.new(News::Config.new({ "OUT_DIR" => out }.merge(flag ? { "NOINDEX" => flag } : {})), feed: News::Feed.new(JSON.parse(File.read(source)))).call }
         %w[index.html neuer-termin-fruehjahrsputz-n420c9/index.html].each do |file|
           page = File.read(File.join(out, file))
           assert_equal shown, page.include?("build-toggle"), file
@@ -177,5 +177,57 @@ class NewsTest < Minitest::Test
         end
       end
     end
+  end
+
+  # A database as editor/core/scripts/sqlite-write.ts makes it, with the columns the site reads.
+  def make_database(dir, entries: [], texts: {})
+    require "sqlite3"
+    path = File.join(dir, "entries.sqlite")
+    db = SQLite3::Database.new(path)
+    db.execute_batch(<<~SQL)
+      CREATE TABLE entries (id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, kind TEXT, data TEXT NOT NULL);
+      CREATE TABLE texts (entry TEXT NOT NULL, role TEXT NOT NULL, markdown TEXT NOT NULL);
+      CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      INSERT INTO meta VALUES ('generated', '2026-12-09T21:00:00.000Z');
+    SQL
+    entries.each { |id, type, title, kind, data| db.execute("INSERT INTO entries VALUES (?, ?, ?, ?, ?)", [id, type, title, kind, JSON.generate(data)]) }
+    texts.each { |id, markdown| db.execute("INSERT INTO texts VALUES (?, 'body', ?)", [id, markdown]) }
+    db.close
+    path
+  end
+
+  def test_the_feed_is_made_from_the_published_news_of_the_database
+    Dir.mktmpdir do |dir|
+      path = make_database(dir,
+        entries: [
+          ["01p1aaaaaaaaaaaaaaaaaaaaaa", "entity", "Christian Järnecke", nil, { "type" => "person" }],
+          ["01n1aaaaaaaaaaaaaaaaaaaaaa", "content", "Am Montag wird das Wasser abgestellt", "news", { "published_at" => "2026-12-09T16:00:00+01:00", "authors" => ["01p1aaaaaaaaaaaaaaaaaaaaaa"] }],
+          ["01n2aaaaaaaaaaaaaaaaaaaaaa", "content", "Noch nicht", "news", { "published_at" => "2999-01-01T10:00:00+01:00" }],
+          ["01n3aaaaaaaaaaaaaaaaaaaaaa", "content", "Kein Zeitpunkt", "news", {}],
+          ["01n4aaaaaaaaaaaaaaaaaaaaaa", "content", "Eine Seite", "page", { "published_at" => "2026-12-01T10:00:00+01:00" }]
+        ],
+        texts: { "01n1aaaaaaaaaaaaaaaaaaaaaa" => "Die Leitung wird *repariert*.\n" })
+      feed = News::Feed.from_database(path, now: Time.utc(2026, 12, 19))
+      assert_equal ["Am Montag wird das Wasser abgestellt"], feed.items.map(&:title)
+      assert_equal "Die Leitung wird *repariert*.", feed.items.first.text
+      assert_equal "Christian Järnecke", feed.items.first.authors.first.to_s
+      assert_equal "2026-12-09T21:00:00.000Z", feed.generated
+    end
+  end
+
+  def test_a_database_without_news_gives_a_site_without_news
+    Dir.mktmpdir do |dir|
+      path = make_database(dir)
+      out = File.join(dir, "_site")
+      capture_io { News::Builder.new(News::Config.new("DATABASE_FILE" => path, "OUT_DIR" => out)).call }
+      assert_includes File.read(File.join(out, "index.html")), "Keine Neuigkeiten."
+      assert File.exist?(File.join(out, "atom.xml"))
+      assert File.exist?(File.join(out, "rss.xml"))
+    end
+  end
+
+  def test_a_missing_database_is_an_error
+    error = assert_raises(RuntimeError) { News::Feed.from_database("/nonexistent/entries.sqlite") }
+    assert_includes error.message, "does not exist"
   end
 end
