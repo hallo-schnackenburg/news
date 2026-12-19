@@ -180,18 +180,22 @@ class NewsTest < Minitest::Test
   end
 
   # A database as editor/core/scripts/sqlite-write.ts makes it, with the columns the site reads.
-  def make_database(dir, entries: [], texts: {})
+  def make_database(dir, entries: [], texts: {}, refs: [], dates: [])
     require "sqlite3"
     path = File.join(dir, "entries.sqlite")
     db = SQLite3::Database.new(path)
     db.execute_batch(<<~SQL)
       CREATE TABLE entries (id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, kind TEXT, data TEXT NOT NULL);
       CREATE TABLE texts (entry TEXT NOT NULL, role TEXT NOT NULL, markdown TEXT NOT NULL);
+      CREATE TABLE refs (from_id TEXT NOT NULL, field TEXT NOT NULL, to_id TEXT NOT NULL, position INTEGER NOT NULL, function TEXT);
+      CREATE TABLE dates (entry TEXT NOT NULL, title TEXT NOT NULL, start TEXT NOT NULL, "end" TEXT, note TEXT, data TEXT NOT NULL);
       CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       INSERT INTO meta VALUES ('generated', '2026-12-09T21:00:00.000Z');
     SQL
     entries.each { |id, type, title, kind, data| db.execute("INSERT INTO entries VALUES (?, ?, ?, ?, ?)", [id, type, title, kind, JSON.generate(data)]) }
     texts.each { |id, markdown| db.execute("INSERT INTO texts VALUES (?, 'body', ?)", [id, markdown]) }
+    refs.each { |from, field, to, function| db.execute("INSERT INTO refs VALUES (?, ?, ?, 0, ?)", [from, field, to, function]) }
+    dates.each { |entry, start, finish| db.execute("INSERT INTO dates VALUES (?, 'Fest', ?, ?, NULL, ?)", [entry, start, finish, JSON.generate("id" => entry, "title" => "Fest", "start" => start, "end" => finish)]) }
     db.close
     path
   end
@@ -206,12 +210,24 @@ class NewsTest < Minitest::Test
           ["01n3aaaaaaaaaaaaaaaaaaaaaa", "content", "Kein Zeitpunkt", "news", {}],
           ["01n4aaaaaaaaaaaaaaaaaaaaaa", "content", "Eine Seite", "page", { "published_at" => "2026-12-01T10:00:00+01:00" }]
         ],
-        texts: { "01n1aaaaaaaaaaaaaaaaaaaaaa" => "Die Leitung wird *repariert*.\n" })
+        texts: { "01n1aaaaaaaaaaaaaaaaaaaaaa" => "Die Leitung wird *repariert*.\n" },
+        refs: [["01n1aaaaaaaaaaaaaaaaaaaaaa", "authors", "01p1aaaaaaaaaaaaaaaaaaaaaa", "Samtgemeindebürgermeister"]])
       feed = News::Feed.from_database(path, now: Time.utc(2026, 12, 19))
       assert_equal ["Am Montag wird das Wasser abgestellt"], feed.items.map(&:title)
       assert_equal "Die Leitung wird *repariert*.", feed.items.first.text
-      assert_equal "Christian Järnecke", feed.items.first.authors.first.to_s
+      assert_equal "Christian Järnecke, Samtgemeindebürgermeister", feed.items.first.authors.first.to_s
       assert_equal "2026-12-09T21:00:00.000Z", feed.generated
+    end
+  end
+
+  def test_an_item_shows_the_next_date_of_the_events_it_is_about
+    fest = "01e1aaaaaaaaaaaaaaaaaaaaaa"
+    Dir.mktmpdir do |dir|
+      path = make_database(dir,
+        entries: [["01n1aaaaaaaaaaaaaaaaaaaaaa", "content", "Frühjahrsputz", "news", { "published_at" => "2026-12-09T16:00:00+01:00", "about" => [fest] }]],
+        dates: [[fest, "2026-04-03T10:00", nil], [fest, "2027-04-03T10:00", nil], [fest, "2028-04-03T10:00", nil]])
+      assert_equal ["2027-04-03T10:00"], News::Feed.from_database(path, now: Time.utc(2026, 12, 19)).items.first.events.map(&:start)
+      assert_equal ["2028-04-03T10:00"], News::Feed.from_database(path, now: Time.utc(2029, 1, 1)).items.first.events.map(&:start)
     end
   end
 
