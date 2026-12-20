@@ -25,7 +25,7 @@ module News
   end
 
   class Config
-    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :noindex, :tiles_dir, :fetch_tiles
+    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :noindex, :analytics_token, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
       @database_file = File.expand_path(env.fetch("DATABASE_FILE", File.join(ROOT, "tmp", "entries.sqlite")))
@@ -36,6 +36,7 @@ module News
       @tiles_dir = File.expand_path(env.fetch("TILES_DIR", File.join(ROOT, "tmp", "tiles")))
       @fetch_tiles = env["FETCH_TILES"] != "0" # 0: only the tiles in the cache (tests, offline)
       @noindex   = env["NOINDEX"] == "1" # test deployments: not for search engines, and a grey icon
+      @analytics_token = env["WEB_ANALYTICS_TOKEN"].to_s[/\A\h{32}\z/] # Cloudflare Web Analytics (no cookies); none: nothing is counted
     end
   end
 

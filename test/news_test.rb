@@ -256,4 +256,15 @@ class NewsTest < Minitest::Test
       assert_includes error.message, "has version 1"
     end
   end
+  def test_page_views_are_counted_only_with_a_valid_token
+    Dir.mktmpdir do |dir|
+      { "0123456789abcdef0123456789abcdef" => true, nil => false, "x\"><script>" => false }.each_with_index do |(token, counted), i|
+        out = File.join(dir, "_site-#{i}")
+        capture_io { News::Builder.new(News::Config.new("OUT_DIR" => out, "WEB_ANALYTICS_TOKEN" => token), feed: News::Feed.new(JSON.parse(JSON.generate(JSON_FEED)))).call }
+        index = File.read(File.join(out, "index.html"))
+        assert_equal counted, index.include?(%(src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0123456789abcdef0123456789abcdef"}')), token.inspect
+        refute_includes index, "cloudflareinsights" unless counted
+      end
+    end
+  end
 end
