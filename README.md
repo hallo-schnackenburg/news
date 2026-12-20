@@ -22,7 +22,7 @@ Settings (environment variables):
 | `CONTENTS_REF` | – | the same as the argument `ref` |
 | `EDITOR_DIR`   | `../editor`                      | the editor repo for `bin/data` (needs its `npm install`) |
 | `ID_BASE_URL`  | `https://id.schnackenburg.de`    | the sign-in service the form `/vorschlagen/` asks who is there |
-| `API_URL`      | `http://localhost:8788`          | `bin/serve`: the Worker of the editor that `/api` is passed on to (`npm run local:worker` in editor/worker) |
+| `API_URL`      | `http://localhost:8789`          | `bin/serve`: the central Worker that `/api` is passed on to (`npm run local:worker` in editor) |
 | `PORT`         | `4003`                           | local server port |
 
 An item with a moment of publication (`published_at`) still to come is not on the site until a build after that moment.
