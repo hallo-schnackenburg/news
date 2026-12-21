@@ -17,6 +17,7 @@ Settings (environment variables):
 | `DATABASE_FILE` | `tmp/entries.sqlite`            | `entries.sqlite` of the data repository |
 | `OUT_DIR`      | `_site`                          | where the site is written |
 | `BASE_URL`     | `https://news.schnackenburg.de`  | canonical URLs, the feeds |
+| `ENVIRONMENT`  | `local`                          | `production`, `dev` or `test`: the colour of the icon in the tab; the build workflow sets it (a preview is `dev`) |
 | `SITE_NAME`    | `Schnackenburg Neuigkeiten`  | title of the site and the feeds |
 | `CONTENTS_DIR` | `../database/dev`                | data for `bin/data` and `bin/serve` |
 | `CONTENTS_REF` | – | the same as the argument `ref` |

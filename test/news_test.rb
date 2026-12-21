@@ -93,18 +93,18 @@ class NewsTest < Minitest::Test
       assert_includes File.read(File.join(out, "index.html")), "&lt;b&gt;x&lt;/b&gt; &amp; y"
     end
   end
-  def test_favicon_is_green_and_grey_for_test_deployments
+  def test_favicon_has_the_colour_of_the_environment
     Dir.mktmpdir do |dir|
       source = File.join(dir, "news.json")
       File.write(source, JSON.generate(JSON_FEED))
-      { nil => "news.svg", "1" => "news-dev.svg" }.each do |flag, icon|
-        out = File.join(dir, "_site-#{flag || 0}")
-        News::Builder.new(News::Config.new("OUT_DIR" => out, "NOINDEX" => flag), feed: News::Feed.new(JSON.parse(File.read(source)))).call
+      { nil => "news-local.svg", "dev" => "news-dev.svg", "production" => "news.svg" }.each do |environment, icon|
+        out = File.join(dir, "_site-#{environment}")
+        News::Builder.new(News::Config.new("OUT_DIR" => out, "NOINDEX" => ("1" if environment == "dev"), **{ "ENVIRONMENT" => environment }.compact), feed: News::Feed.new(JSON.parse(File.read(source)))).call
         index = File.read(File.join(out, "index.html"))
         assert_includes index, %(href="/shared/icons/#{icon}")
-        assert_equal !flag.nil?, index.include?('name="robots" content="noindex, nofollow"')
+        assert_equal environment == "dev", index.include?('name="robots" content="noindex, nofollow"')
       end
-      %w[news.svg news.png news-dev.svg news-dev.png].each { |f| assert File.exist?(File.join(News::ROOT, "assets", "shared", "icons", f)), f }
+      %w[news news-local news-dev news-test].flat_map { |i| ["#{i}.svg", "#{i}.png"] }.each { |f| assert File.exist?(File.join(News::ROOT, "assets", "shared", "icons", f)), f }
     end
   end
 
