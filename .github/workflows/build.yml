@@ -53,7 +53,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The newest code of the branch at the time the job runs, not the commit it was started with: a run that waited in the queue would
+      # otherwise publish old code over a newer deployment.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
