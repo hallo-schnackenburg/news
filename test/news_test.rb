@@ -184,7 +184,7 @@ class NewsTest < Minitest::Test
     require "sqlite3"
     path = File.join(dir, "entries.sqlite")
     db = SQLite3::Database.new(path)
-    db.execute("PRAGMA user_version = 2")
+    db.execute("PRAGMA user_version = 3")
     db.execute_batch(<<~SQL)
       CREATE TABLE entries (id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, kind TEXT, data TEXT NOT NULL);
       CREATE TABLE texts (entry TEXT NOT NULL, role TEXT NOT NULL, markdown TEXT NOT NULL);
