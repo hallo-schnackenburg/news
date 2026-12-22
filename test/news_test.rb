@@ -206,13 +206,13 @@ class NewsTest < Minitest::Test
       path = make_database(dir,
         entries: [
           ["01p1aaaaaaaaaaaaaaaaaaaaaa", "entity", "Christian Järnecke", nil, { "type" => "person" }],
-          ["01n1aaaaaaaaaaaaaaaaaaaaaa", "content", "Am Montag wird das Wasser abgestellt", "news", { "published_at" => "2026-12-09T16:00:00+01:00", "authors" => ["01p1aaaaaaaaaaaaaaaaaaaaaa"] }],
+          ["01n1aaaaaaaaaaaaaaaaaaaaaa", "content", "Am Montag wird das Wasser abgestellt", "news", { "published_at" => "2026-12-09T16:00:00+01:00", "author" => ["01p1aaaaaaaaaaaaaaaaaaaaaa"] }],
           ["01n2aaaaaaaaaaaaaaaaaaaaaa", "content", "Noch nicht", "news", { "published_at" => "2999-01-01T10:00:00+01:00" }],
           ["01n3aaaaaaaaaaaaaaaaaaaaaa", "content", "Kein Zeitpunkt", "news", {}],
           ["01n4aaaaaaaaaaaaaaaaaaaaaa", "content", "Eine Seite", "page", { "published_at" => "2026-12-01T10:00:00+01:00" }]
         ],
         texts: { "01n1aaaaaaaaaaaaaaaaaaaaaa" => "Die Leitung wird *repariert*.\n" },
-        refs: [["01n1aaaaaaaaaaaaaaaaaaaaaa", "authors", "01p1aaaaaaaaaaaaaaaaaaaaaa", "Samtgemeindebürgermeister"]])
+        refs: [["01n1aaaaaaaaaaaaaaaaaaaaaa", "author", "01p1aaaaaaaaaaaaaaaaaaaaaa", "Samtgemeindebürgermeister"]])
       feed = News::Feed.from_database(path, now: Time.utc(2026, 12, 19))
       assert_equal ["Am Montag wird das Wasser abgestellt"], feed.items.map(&:title)
       assert_equal "Die Leitung wird *repariert*.", feed.items.first.text

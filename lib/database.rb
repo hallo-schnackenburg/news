@@ -32,9 +32,9 @@ module News
       published = data["published_at"].to_s
       return if published.empty? || Time.iso8601(published) > now
       text = db.get_first_value("SELECT markdown FROM texts WHERE entry = ? AND role = 'body'", id)
-      authors = Array(data["authors"]).filter_map do |author|
+      authors = Array(data["author"]).filter_map do |author|
         name = db.get_first_value("SELECT title FROM entries WHERE id = ?", author)
-        function = db.get_first_value("SELECT function FROM refs WHERE from_id = ? AND to_id = ? AND field = 'authors'", [id, author])
+        function = db.get_first_value("SELECT function FROM refs WHERE from_id = ? AND to_id = ? AND field = 'author'", [id, author])
         { "id" => author, "name" => name, "function" => function } if name
       end
       events = Array(data["about"]).filter_map { |about| next_date(db, about, now) }
